@@ -1,0 +1,17 @@
+obj/
+dist/
+*.dll
+*.exe
+*.lib
+*.exp
+*.obj
+*.pdb
+*.log
+*.dmp
+*.mdmp
+*.i64
+*.idb
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
