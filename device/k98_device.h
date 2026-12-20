@@ -1,5 +1,6 @@
 /* Internal C API. The plugin owns one device session, not an extra process. */
 #pragma once
+#define K98_VERSION "3.0.2"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -17,6 +18,7 @@ typedef struct K98Stats {
     unsigned state, last_error; /* K98State, Win32 error or zero */
     unsigned received, processed, sent, black_sent;
     unsigned source_kind, generation, skipped_black;
+    unsigned audio_status;
     unsigned source_lit, usb_lit; /* nonblack LEDs, each 0..101 */
     unsigned last_gap_ms, max_gap_ms, transfer_us;
 } K98Stats;
@@ -35,6 +37,7 @@ void k98_stop(void); /* synchronous join before plugin destruction/unload */
 int k98_submit(const void *pixels, unsigned width, unsigned height,
                unsigned strideBytes, unsigned format);
 void k98_source(unsigned kind); /* 0: retiring, 1: scene, 3: video */
+void k98_depth(unsigned depth);
 void k98_clear(void); /* discard current colors and return ownership to keyboard */
 void k98_stats(K98Stats *out);
 #ifdef __cplusplus

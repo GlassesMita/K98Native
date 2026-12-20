@@ -52,6 +52,18 @@ static int check_timing(void) {
     blank(&b);
     render(&guard,&a,1,101,1000);
     CHECK(lit_count(&guard.rendered)==101);
+    /* Music cannot raise the ceiling, lose hue, or dim cumulatively. */
+    blank(&worker.filter.rendered);
+    worker.filter.rendered.bytes[8]=200;
+    worker.filter.rendered.bytes[9]=100;
+    for(int i=0;i<20;i++)modulate(&worker,18,10);
+    CHECK(worker.output.bytes[8]==168 && worker.output.bytes[9]==84);
+    modulate(&worker,18,100);
+    CHECK(worker.output.bytes[8]==200 && worker.output.bytes[9]==100);
+    for(int i=0;i<35;i++)modulate(&worker,18,0);
+    CHECK(worker.output.bytes[8]==200 && !worker.envelope);
+    modulate(&worker,0,80);
+    CHECK(same(worker.output.bytes,worker.filter.rendered.bytes,REPORT));
     render(&guard,&b,2,0,10000);
     render(&guard,&b,3,0,129999);
     CHECK(lit_count(&guard.rendered)==101);
@@ -71,6 +83,17 @@ static int check_timing(void) {
     return 0;
 }
 static int check_worker(void) {
+    static Consumer eligibility;
+    CHECK(!audio_allowed(&eligibility,18));
+    eligibility.keyboard=(Handle)(U64)1;
+    CHECK(!audio_allowed(&eligibility,18));
+    eligibility.stats.state=K98_STREAMING;
+    CHECK(audio_allowed(&eligibility,18) && !audio_allowed(&eligibility,0));
+    eligibility.blocked=1;
+    CHECK(!audio_allowed(&eligibility,18));
+    eligibility.blocked=0;
+    eligibility.keyboard=0;
+    CHECK(!audio_allowed(&eligibility,18));
     CHECK(!k98_submit(rgb,80,10,0,K98_RGB));
     CHECK(k98_start_dry());
     CHECK(!k98_start());

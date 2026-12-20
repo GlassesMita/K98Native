@@ -14,8 +14,8 @@ function Invoke-K98Tool([string]$Name,[string[]]$Parameters) {
 Push-Location $PSScriptRoot
 try {
     New-Item -ItemType Directory -Path obj -Force | Out-Null
-    $header=Get-Content -LiteralPath k98_win.h
-    $imports=foreach($module in 'kernel32','user32','hid','cfgmgr32') {
+    $header=Get-Content -LiteralPath 'k98_win.h','audio.c'
+    $imports=foreach($module in 'kernel32','user32','hid','cfgmgr32','ole32','bcrypt') {
         $names=foreach($line in $header) {
             if($line -match "^$module .+ __stdcall (\w+)\(") { "    "+$Matches[1] }
         }
@@ -26,7 +26,10 @@ try {
     }
     $cc=@('/nologo','/c','/std:c17','/W4','/WX','/O2','/Zl','/utf-8')
     Invoke-K98Tool cl ($cc+@('/Foobj\k98_device.obj','k98_device.c'))
-    Invoke-K98Tool lib (@('/nologo','/machine:x64','/ignore:4006','/out:obj\k98_device.lib','obj\k98_device.obj')+$imports)
+    Invoke-K98Tool cl ($cc+@('/Foobj\audio.obj','audio.c'))
+    Invoke-K98Tool cl ($cc+@('/Foobj\scene.obj','scene.c'))
+    Invoke-K98Tool lib (@('/nologo','/machine:x64','/ignore:4006','/out:obj\k98_device.lib',
+        'obj\k98_device.obj','obj\audio.obj','obj\scene.obj')+$imports)
     if($Test) {
         Invoke-K98Tool cl ($cc+@('/Foobj\offline.obj','offline.c'))
         Invoke-K98Tool link @('/nologo','/machine:x64','/nodefaultlib','/entry:test_main','/subsystem:console',
@@ -34,5 +37,11 @@ try {
         & .\obj\offline.exe
         if($LASTEXITCODE) { throw "Offline test failed at line $LASTEXITCODE" }
         Write-Host "Offline K98 device tests passed"
+        Invoke-K98Tool cl ($cc+@('/Foobj\audio_test.obj','audio_test.c'))
+        Invoke-K98Tool link @('/nologo','/machine:x64','/nodefaultlib','/entry:test_main','/subsystem:console',
+            '/out:obj\audio_test.exe','obj\audio_test.obj','obj\kernel32.lib')
+        & .\obj\audio_test.exe
+        if($LASTEXITCODE) { throw "Audio test failed at line $LASTEXITCODE" }
+        Write-Host "Synthetic K98 audio tests passed"
     }
 } finally { Pop-Location }
