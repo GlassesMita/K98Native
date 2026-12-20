@@ -1,10 +1,10 @@
 # K98 Native
 
-让凌豹 K98 有线键盘的 101 个灯位跟随 Wallpaper Engine 的场景和视频壁纸变化。Wallpaper Engine 直接加载一个 x64 DLL，通过 USB HID 更新灯光。无需运行独立桥接程序、iCUE 或 .NET。
+让凌豹 K98 有线键盘的 101 个按键跟随场景和视频壁纸变化。3.1.0 新增两侧灯带、右上角氛围灯的独立板载预设。Wallpaper Engine 直接加载一个 x64 DLL，通过 USB HID 更新灯光。无需运行独立桥接程序、iCUE 或 .NET。
 
-A native Wallpaper Engine plugin for the wired Lingbao K98. It samples scene and video wallpapers and updates 101 RGB keys over USB.
+A native Wallpaper Engine plugin for the wired Lingbao K98. It samples scene and video wallpapers and updates 101 RGB keys over USB. The two side strips share one onboard preset, and the upper-right light has its own preset.
 
-[下载 v3.0.2 安装包](https://github.com/GlassesMita/K98Native/releases/download/v3.0.2/K98Native-3.0.2-win-x64.zip) · [所有版本](https://github.com/GlassesMita/K98Native/releases) · [反馈问题](https://github.com/GlassesMita/K98Native/issues)
+[下载 v3.1.0 安装包](https://github.com/GlassesMita/K98Native/releases/download/v3.1.0/K98Native-3.1.0-win-x64.zip) · [所有版本](https://github.com/GlassesMita/K98Native/releases) · [反馈问题](https://github.com/GlassesMita/K98Native/issues)
 
 ## 兼容范围
 
@@ -15,16 +15,16 @@ A native Wallpaper Engine plugin for the wired Lingbao K98. It samples scene and
 | 键盘 | 凌豹 K98 有线版，USB VID/PID `258A:010C`，型号响应 `03 00 00 00 02 12` |
 | 壁纸 | 场景和视频。暂不支持 Web 和应用类壁纸 |
 
-这是第三方插件，使用 Wallpaper Engine 私有接口。3.0.2 在 2.9.74 上完成实机测试，保留 2.9.50 的版本识别和接口。启动时优先识别已验证的构建。遇到新补丁时，插件会检查 x64 主程序的接口标记和原装灯光模块关键区域的 SHA-256，匹配后尝试加载。只读检查不会修改原装文件。
+这是第三方插件，使用 Wallpaper Engine 私有接口。3.1.0 已在 2.9.74 上通过插件菜单和 USB 回读测试，保留 2.9.50 的版本识别和接口。启动时优先识别已验证的构建。遇到新补丁时，插件会检查 x64 主程序的接口标记和原装灯光模块关键区域的 SHA-256，匹配后尝试加载。只读检查不会修改原装文件。
 
 **自动兼容有边界。** 检查无法保证所有未来版本的回调都兼容。原装模块缺失、接口标记或关键代码变化时，新构建将停止自动加载。插件运行在宿主进程内，插件故障也可能影响壁纸程序。
 
-只控制 101 个按键灯。两侧灯带和右上角电量灯未验证可独立寻址，实时模式下侧灯可能熄灭。插件保留固件的充电显示，不发送独立灯条命令。蓝牙、2.4 GHz 和其他键盘型号不在支持范围内。
+只有按键实时跟随壁纸。两个额外灯区使用键盘自身的预设。蓝牙、2.4 GHz 和其他键盘型号不在支持范围内。
 
 ## 安装
 
 1. 将键盘切到 USB 有线模式。退出凌豹灯控软件、旧版 K98Bridge 和其他控制同一键盘的程序。
-2. 从系统托盘退出 Wallpaper Engine，解压上方的安装包。
+2. 从系统托盘退出 Wallpaper Engine，解压 `K98Native-3.1.0-win-x64.zip`。
 3. 在 Steam 库中找到 Wallpaper Engine，通过「管理 → 浏览本地文件」打开安装目录。将压缩包里的 `plugins` 文件夹合并到此目录，保留原有文件。
 4. 确认文件位置如下，启动 Wallpaper Engine，在「设置 → 插件」中检查 K98Native 是否启用，选择场景或视频壁纸。
 
@@ -40,6 +40,23 @@ wallpaper_engine/
 
 **卸载**时从托盘退出 Wallpaper Engine，移走 `plugins\K98Native\K98Native64.dll`，重新启动即可。若启动异常，也可以在 Wallpaper Engine 关闭时按此方法移走插件。
 
+## 两个灯区的预设
+
+进入 **设置 → 插件 → K98Native 左侧齿轮**。修改后约 1.6 秒自动应用。请点选项窗口的「确定」，然后在设置页点「确定」保存界面选择。板载效果可能在关闭窗口前就已生效，取消设置不能保证撤销硬件上的变化。
+
+| 菜单 | 作用 |
+| --- | --- |
+| 两侧灯带 | 左右共用一个预设。可选关闭、流光、霓虹、常亮、呼吸 |
+| 侧灯亮度 | 除关闭和保持不变外，提供低、中、高、最高四档 |
+| 侧灯颜色 | 选常亮或呼吸时显示。可选红、绿、蓝、黄、紫、青、白 |
+| 右上角氛围灯 | 独立选择关闭、流光、霓虹、常亮、呼吸。电量指示和充电状态仍由固件管理 |
+
+- **保持不变** 是默认值，表示跳过这个灯区，不会恢复上一次预设。菜单显示上次选择，无法自动跟随 Fn 键的更改。需要重新应用同一项时，先选「保持不变」，再选目标效果。Fn + B 可切回电量显示。
+- **右上角仍是绿色** 时，先按一次 **Fn + 左 Shift** 退出电量显示。USB 充满后，固件的绿色提示可能遮住已选预设。实测这两种显示状态返回的配置完全相同，插件无法据此判断当前可见效果。
+- 只有修改对应选项才会申请写入。初次载入、重启、重连、切换壁纸、按键亮度与音频变化不会自动重复保存。请在键盘已连接时调节，操作期间保持连接。保存后，插件会读取两次配置，逐字节确认写入结果。
+- 预设可能保存至键盘，操作时灯光可能短暂闪动。原厂协议要求整块传输 128 字节。插件保留其他设置，仅允许改动目标灯区的字段，写入前把最近一份备份保存到 `%LOCALAPPDATA%\K98Native\zones-before.bin`，不从文件加载配置。不要频繁切换预设。
+- 已在实机上确认两侧蓝色常亮、中亮度和右上角流光可同时生效。其他档位按原厂配置、说明书和快捷键轮换顺序映射，尚未逐档验证。无法分别给左侧和右侧分配颜色。
+
 ## 音频响应
 
 默认只对声明支持音频处理的场景轻微调节亮度。插件从本地 Wallpaper Engine 配置定位当前显示器对应的壁纸，检查该项目 `project.json` 中的 `general.supportsaudioprocessing`。它表示壁纸作者声明支持音频，不能代表某项可视化开关当前的状态。视频、普通场景或无法确认来源时关闭音频响应。多屏复制模式使用配置中的源显示器。
@@ -53,7 +70,7 @@ wallpaper_engine/
 - 宿主提供 80 × 10 的 RGB 颜色帧。插件按每个键的中心位置取样，USB 写入由独立线程完成。多个显示器同时播放时优先使用首个活跃来源，该来源超过 500 毫秒没有新帧时，其他活跃来源可接管。
 - 内部处理目标为 60 FPS。动态灯效在空闲时约每秒写入 15 次，键鼠活动期间或颜色不变时约每秒 10 次。实际频率取决于壁纸和 USB 设备。
 - 切换壁纸时最多保留旧颜色 1.5 秒。新来源开始后的前 1.2 秒内跳过开场全黑帧，遇到有效颜色立即结束保护。正常播放期间对全黑帧保留 120 毫秒缓冲。有意设计的黑场可能延后显示。
-- 插件核对设备接口、报告长度和型号后才发送临时灯光。它不写入固件或板载预设。输入活动判断使用 Windows 最近输入时间戳，不采集键名和输入文字。
+- 插件核对设备接口、报告长度和型号后才操作灯光。按键帧与板载预设由同一个 USB 线程串行处理，不写固件。输入活动判断使用 Windows 最近输入时间戳，不采集键名和输入文字。
 
 ## 排查
 
@@ -69,6 +86,17 @@ wallpaper_engine/
 
 `audio=0` 表示停用，`audio=1` 表示等待输出设备，`audio=2` 表示已连接系统播放端点，`audio=3` 表示当前场景没有声明支持音频，或无法确认其项目文件。已连接时也可能处于静音状态。
 
+`zones` 表示最近处理的灯区，1 为侧灯，2 为顶部，3 为两者。`zoneWrites` 统计本次启动以来成功发送的板载保存命令次数。检查 `zoneStatus` 确认结果。
+
+| zoneStatus | 含义 |
+| --- | --- |
+| 0 / 1 / 2 | 尚未处理 / 读回一致 / 已经相同，跳过保存 |
+| 3 / 4 | 软件冲突 / 未找到唯一且匹配的设备 |
+| 5 / 6 / 7 | 读取失败 / 配置发生变化 / 备份失败，均未保存 |
+| 8 / 9 / 10 / 11 | 被取消 / 发送失败 / 保存后校验失败 / 数据不合法 |
+
+出现错误时先检查键盘连接与原厂程序，核对当前灯效。插件不会因校验失败自动重写或覆盖新的 Fn 设置。
+
 没有新日志时，先核对插件目录、x64 宿主和版本。如果 Wallpaper Engine 的 `log.txt` 提示 `Wrong plugin version`，请检查原装灯光插件是否完整以及是否已有新版 K98 Native。反馈问题时可以提供版本、连接方式和几行统计，避免上传个人配置、转储或壁纸文件。
 
 ## 构建与测试
@@ -79,10 +107,10 @@ wallpaper_engine/
 .\build.ps1 -Test
 ```
 
-生成文件位于 `dist\K98Native64.dll`。离线测试使用模拟宿主和模拟设备，覆盖宿主构建识别、101 个灯位、颜色顺序、发送节流、黑帧处理、场景元数据、音频强度与开关、壁纸订阅和释放。编译和测试不要求连接键盘。
+生成文件位于 `dist\K98Native64.dll`。离线测试使用模拟宿主和模拟设备，覆盖宿主构建识别、101 个灯位、颜色顺序、发送节流、黑帧处理、场景元数据、音频强度与开关、壁纸订阅和释放，以及灯区独立修改、去重、校验和失败处理。编译和测试不要求连接键盘。
 
-发布页提供 `SHA256SUMS.txt`。可用以下命令计算下载文件的校验值进行比对。
+[发布页](https://github.com/GlassesMita/K98Native/releases/tag/v3.1.0)列出了安装包和 DLL 的 SHA256 校验值，也提供 [SHA256SUMS.txt](https://github.com/GlassesMita/K98Native/releases/download/v3.1.0/SHA256SUMS.txt)。可用以下命令计算下载文件的校验值进行比对。
 
 ```powershell
-Get-FileHash .\K98Native-3.0.2-win-x64.zip -Algorithm SHA256
+Get-FileHash .\K98Native-3.1.0-win-x64.zip -Algorithm SHA256
 ```

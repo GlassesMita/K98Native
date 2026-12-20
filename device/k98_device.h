@@ -1,6 +1,6 @@
 /* Internal C API. The plugin owns one device session, not an extra process. */
 #pragma once
-#define K98_VERSION "3.0.2"
+#define K98_VERSION "3.1.0"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -15,7 +15,8 @@ enum K98State {
     K98_DRY=8
 };
 typedef struct K98Stats {
-    unsigned state, last_error; /* K98State, Win32 error or zero */
+    unsigned state, last_error;
+    unsigned zone_status, zone_mask, zone_writes, zone_events; /* K98State, Win32 error or zero */
     unsigned received, processed, sent, black_sent;
     unsigned source_kind, generation, skipped_black;
     unsigned audio_status;
@@ -38,6 +39,11 @@ int k98_submit(const void *pixels, unsigned width, unsigned height,
                unsigned strideBytes, unsigned format);
 void k98_source(unsigned kind); /* 0: retiring, 1: scene, 3: video */
 void k98_depth(unsigned depth);
+/* Modes: 0 leaves the board untouched. 1..5 select firmware modes 0..4.
+   Side color and brightness use the firmware indices directly. */
+typedef struct { unsigned side, color, light, top; } K98Zones;
+enum { K98_SIDE=1, K98_TOP=2 };
+void k98_zones(K98Zones zones,unsigned changed);
 void k98_clear(void); /* discard current colors and return ownership to keyboard */
 void k98_stats(K98Stats *out);
 #ifdef __cplusplus

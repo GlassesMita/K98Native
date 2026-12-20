@@ -158,9 +158,11 @@ static int check_worker(void) {
     CHECK(snap.state==K98_OFF);
     return 0;
 }
+#include "zones_test.inc"
 unsigned __stdcall test_main(void) {
     int failure=check_mapping();
     if(!failure) failure=check_timing();
+    if(!failure) failure=check_zones();
     if(!failure) failure=check_worker();
     k98_stop();
     return (unsigned)failure;

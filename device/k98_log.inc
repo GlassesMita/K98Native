@@ -61,6 +61,8 @@ static void log_stats(const K98Stats *s) {
         FIELD("sourceLit",source_lit); FIELD("usbLit",usb_lit);
         FIELD("gapMs",last_gap_ms); FIELD("maxGapMs",max_gap_ms);
         FIELD("usbUs",transfer_us);
+        FIELD("zones",zone_mask); FIELD("zoneStatus",zone_status);
+        FIELD("zoneWrites",zone_writes); FIELD("zoneEvents",zone_events);
 #undef FIELD
         *p++='\r'; *p++='\n';
         U32 written;

@@ -16,6 +16,8 @@ static struct {
     U32 warm_tick,retire_tick,kind,generation,skipped,active_kind,active_gen;
     int warming,retiring;
     Frame newest,scratch;
+    K98Zones zones;
+    U32 zones_pending,zones_revision,zones_tick;
     K98Stats stats;
     Handle event,thread;
 } shared;
@@ -122,7 +124,7 @@ typedef struct {
     I64 render_at,check_at,open_at,last_start,last_end;
     K98Stats stats;
     I64 log_at;
-    unsigned logged_state,logged_err,logged_gen,logged_audio;
+    unsigned logged_state,logged_err,logged_gen,logged_audio,logged_zones;
 } Consumer;
 static Consumer worker;
 
@@ -132,14 +134,16 @@ static void close_keyboard(Consumer *c) {
     c->have_sent=0;
     c->stats.usb_lit=0;
 }
+#include "k98_zones.inc"
 static void publish(Consumer *c,I64 now) {
     enter();
     copy_bytes(&shared.stats,&c->stats,sizeof(c->stats));
     leave();
-    if(c->logged_state!=c->stats.state || c->logged_err!=c->stats.last_error ||
+    if(c->logged_zones!=c->stats.zone_events || c->logged_state!=c->stats.state || c->logged_err!=c->stats.last_error ||
        c->logged_audio!=c->stats.audio_status ||
        (c->logged_gen!=c->stats.generation && c->stats.state==K98_STREAMING) || now>=c->log_at) {
         log_stats(&c->stats);
+        c->logged_zones=c->stats.zone_events;
         c->logged_state=c->stats.state;
         c->logged_gen=c->stats.generation;
         c->logged_audio=c->stats.audio_status;
@@ -252,6 +256,14 @@ static U32 __stdcall consume(void *unused) {
             shared.has_frame=0;
             ++shared.epoch;
         }
+        ZoneJob job;
+        U32 zone_wait=next_zone_job(&job);
+        if(!zone_wait){
+            leave();
+            run_zone_job(c,&job);
+            publish(c,micros());
+            continue; /* discard obsolete frames from the profile transaction */
+        }
         int ready=shared.has_frame;
         unsigned depth=ready && shared.active_kind==1 && !shared.retiring &&
             GetTickCount()-shared.last_frame<1800 ? shared.depth:0;
@@ -280,7 +292,7 @@ static U32 __stdcall consume(void *unused) {
         I64 now=micros();
         if(!ready) {
             publish(c,now);
-            WaitForSingleObject(shared.event,0xffffffffu);
+            WaitForSingleObject(shared.event,zone_wait);
             continue;
         }
         c->stats.received=c->id;
@@ -343,7 +355,7 @@ void k98_stop(void) {
     SetEvent(shared.event);
     Handle thread=shared.thread;
     leave();
-    if(WaitForSingleObject(thread,500)==258) {
+    if(WaitForSingleObject(thread,1000)==258) {
         CancelSynchronousIo(thread);
         WaitForSingleObject(thread,0xffffffffu);
     }

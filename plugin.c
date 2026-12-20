@@ -8,6 +8,7 @@
 #include "device/scene.h"
 #include "compat.inc"
 #endif
+#include "zones_ui.inc"
 #define EX __declspec(dllexport)
 #define N 32
 #define W 80
@@ -72,7 +73,7 @@ static U8 corrected[W*H*3];
 
 static void noop(void* obj) {(void)obj;}
 static const char *name(Plugin *p){(void)p;return "K98 Native";}
-static const char *description(Plugin *p){(void)p;return "Lingbao K98 USB RGB | 101 LEDs | Scene + Video";}
+static const char *description(Plugin *p){(void)p;return "Lingbao K98 USB RGB | 101 keys + 2 zones | Scene + Video";}
 static const char *version(Plugin *p){(void)p;return K98_VERSION;}
 static void events(Plugin *p,U8 e){(void)p;(void)e;}
 static void message(Plugin *p,const char *s){(void)p;(void)s;}
@@ -84,7 +85,7 @@ static void options(Plugin *p,Output *o){
         "{\"name\":\"ledbrightness\",\"label\":\"ui_settings_plugins_options_led_plugin_max_brightness\","
         "\"type\":\"checkbox\",\"default\":true},"
         "{\"name\":\"audiodepth\",\"label\":\"K98 Audio (%)\","
-        "\"type\":\"slider\",\"min\":0,\"max\":40,\"default\":18}]");
+        "\"type\":\"slider\",\"min\":0,\"max\":40,\"default\":18}" ZONE_UI "]");
 }
 static void wallOptions(Wall *w,Output *o){
     if(w->kind==1){
@@ -130,6 +131,7 @@ static void settings(Plugin *p,const char *json){
     int b=readOption(json,"brightnessfactor",-1), m=readOption(json,"ledbrightness",-1);
     int d=readOption(json,"audiodepth",-1);
     AcquireSRWLockExclusive(&stream);
+    zoneSettings(json);
     if(b>=0)brightness=(unsigned)b;
     if(m==0 || m==1)boost=(unsigned)m;
     if(d>=0 && d<=40)audioDepth=(unsigned)d;
@@ -295,7 +297,7 @@ EX Plugin *CreateWPExtPlugin(void *host){
     AcquireSRWLockExclusive(&lifecycle);
     Plugin *p=0;
     if(!running){
-        brightness=100;boost=1;audioDepth=18;
+        brightness=100;boost=1;audioDepth=18;zonesInitialized=0;
 #ifdef K98_MOCK
         running=k98_start_dry();
 #else

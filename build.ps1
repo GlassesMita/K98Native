@@ -22,6 +22,6 @@ try {
         Write-Host 'Mock host tests passed'
     }
     Invoke-NativeBuild cl ($cc+@('/Foobj\plugin.obj','plugin.c'))
-    Invoke-NativeBuild link ($ld+@('/dll','/noentry','/version:3.0','/out:dist\K98Native64.dll','/implib:obj\plugin.lib','obj\plugin.obj','device\obj\k98_device.lib'))
+    Invoke-NativeBuild link ($ld+@('/dll','/noentry','/version:3.1','/out:dist\K98Native64.dll','/implib:obj\plugin.lib','obj\plugin.obj','device\obj\k98_device.lib'))
     Get-FileHash -LiteralPath 'dist\K98Native64.dll'
 } finally { Pop-Location }

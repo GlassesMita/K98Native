@@ -1,5 +1,5 @@
 /* Single worker owns the handle. Adapted from 2.1 Keyboard.cs and Device/K98.c.
-   No input-report path, driver hook, persistent mode command, or firmware write. */
+   No input-report path, driver hook or firmware write. Profile changes are isolated in k98_zones.inc. */
 #ifndef K98_OFFLINE_TEST
 static U32 last_error(void) {
     U32 e=GetLastError();

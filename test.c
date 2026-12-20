@@ -35,6 +35,23 @@ static K98Stats sample;
 /* PE header fields only. No host executables are needed by this test. */
 static U32 image[40];
 U32 __stdcall test_main(void){
+    CHECK(choice("{\"x\":1.0}","x",0,5,0)==1);
+    CHECK(choice("{\"x\":1.5}","x",0,5,0)==-1);
+    CHECK(choice("{\"x\":false}","x",0,5,0)==-1);
+    CHECK(choice("{\"x\":6}","x",0,5,0)==-1);
+    CHECK(choice("{\"nested\":{\"x\":1}}","x",0,5,0)==0);
+    shared.running=1;shared.event=CreateEventW(0,0,0,0);
+    zoneSettings("{\"k98top\":5,\"k98side\":4,\"k98light\":3,\"k98color\":2}");
+    CHECK(zonesInitialized && !shared.zones_pending);
+    zoneSettings("{\"k98top\":2,\"k98side\":4,\"k98light\":3,\"k98color\":2}");
+    CHECK(shared.zones_pending==K98_TOP);
+    zoneSettings("{\"k98top\":2,\"k98side\":4,\"k98light\":3,\"k98color\":4}");
+    CHECK(shared.zones_pending==3);
+    zoneSettings("{\"k98top\":0,\"k98side\":4,\"k98light\":3,\"k98color\":4}");
+    CHECK(shared.zones_pending==K98_SIDE);
+    zoneSettings("{\"k98top\":0,\"k98side\":0}");
+    CHECK(!shared.zones_pending);
+    CloseHandle(shared.event);shared.event=0;shared.running=0;
     static const char profile[]="{\"User\":{\"general\":{\"wallpaperconfig\":{"
         "\"layout\":2,\"profile\":{\"source\":\"Monitor1\"},"
         "\"selectedwallpapers\":{\"Monitor0\":{\"file\":\"wrong\"},"
@@ -78,10 +95,14 @@ U32 __stdcall test_main(void){
     for(int pass=0;pass<3;pass++){
         Plugin *p=CreateWPExtPlugin(&scene);
         CHECK(p && !CreateWPExtPlugin(&scene));
-        CHECK(begins(p->vt->version(p),"3.0.2"));
+        CHECK(begins(p->vt->version(p),K98_VERSION));
         p->vt->init(p);
         p->vt->options(p,&outputObject);
         CHECK(reply && begins(reply,"[{"));
+        p->vt->settings(p,"{\"k98top\":5,\"k98side\":4}");
+        CHECK(!shared.zones_pending && zonesInitialized && selectedZones.side==4);
+        p->vt->settings(p,"{\"k98top\":2,\"k98side\":5}");
+        CHECK(!shared.zones_pending && selectedZones.top==2);
         CHECK(!p->vt->create(p,"Monitor0",2,0));
         Wall *a=p->vt->create(p,"Monitor0",1,&scene.src);
         Wall *b=p->vt->create(p,"Monitor1",3,&video.src);
